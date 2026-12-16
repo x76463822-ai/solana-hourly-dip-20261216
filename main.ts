@@ -53,6 +53,12 @@ await runBars({
     const orders: OrderInput[] = [];
     const selling = new Set<string>();
 
+    // Drop entry records for positions the replay no longer holds (a fill
+    // the market refused, or a flatten), so a later re-entry starts clean.
+    for (const symbol of entries.keys()) {
+      if (!state.positions.has(symbol)) entries.delete(symbol);
+    }
+
     // Exits first: their proceeds land at the next open and fund later buys.
     for (const [symbol, position] of state.positions) {
       const close = state.close(symbol);
